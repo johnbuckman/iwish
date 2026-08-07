@@ -9,18 +9,20 @@ layer) using the **AGG** anti-aliased renderer and **FreeType** for text — no
 WebView, no native-UIKit-widget bridge, just the actual Tk canvas/widgets
 composited onto an SDL2 Metal surface.
 
-> **Status: 0.2 — alpha.** The runtime is real and complete enough to run a
-> large, real-world third-party Tk application end-to-end on a physical iPad —
-> full GUI, the batteries-included extension set (**~114 bundled packages, 64 of
-> them native `arm64-apple-ios` dylibs**), a **File ▸ Demos** menu of bundled
-> apps, and talking to hardware over CoreBluetooth. APIs, the build layout, and
-> the bundled extension set are still in flux. Expect sharp edges. See
-> [`BUGS.md`](BUGS.md) and [`TODO.md`](TODO.md).
+> Part of the **[Tcl/Tk on modern platforms](https://johnbuckman.github.io/tcltk/)**
+> collection · Project page: **<https://johnbuckman.github.io/tcltk/iwish.html>**
+
+> **Status: 0.2 — alpha.** The runtime runs a large third-party Tk application
+> end-to-end on a physical iPad — full GUI, the batteries-included extension set
+> (**~114 bundled packages, up to 64 of them native `arm64-apple-ios` dylibs**),
+> a **File ▸ Demos** menu of bundled apps, and hardware access over
+> CoreBluetooth. APIs, the build layout, and the bundled extension set are still
+> in flux. See [`BUGS.md`](BUGS.md) and [`TODO.md`](TODO.md).
 >
 > **Installing the app:** see [`INSTALL.md`](INSTALL.md) (Sideloadly / AltStore /
 > from source / EU notarized). **AI agents:** start at [`AGENTS.md`](AGENTS.md).
 >
-> **Talk (EuroTcl 2026):** a 23-slide walkthrough of the port — the lineage from
+> **Talk (EuroTcl 2026):** a walkthrough of the port — the lineage from
 > undroidwish, the architecture, `borg`/`ble`, iOS 9 / armv7 + jailbreak, App
 > Review, and every install path. Read [`iWish-for-iOS.pdf`](iWish-for-iOS.pdf),
 > or open the editable [`iWish-for-iOS.pptx`](iWish-for-iOS.pptx).
@@ -49,7 +51,7 @@ want the whole source rather than patches to apply.
        alt="iWish running on an iPad — the borg iOS device bridge, a Bluetooth LE debugger connected to a Decent scale and a DE1, and an interactive wish console">
 </p>
 
-<p align="center"><em>iWish on an iPad: the <code>borg</code> device bridge, a live BLE debugger, and a real <code>wish</code> console.</em></p>
+<p align="center"><em>iWish on an iPad: the <code>borg</code> device bridge, a live BLE debugger, and a <code>wish</code> console.</em></p>
 
 ## What works
 
@@ -57,12 +59,13 @@ want the whole source rather than patches to apply.
   Catalyst — the Tk canvas, fonts, buttons, scales, checkbuttons, etc. render
   edge-to-edge and fill the native screen.
 - Built `-DTCL_UTF_MAX=6` (UCS-4) so astral-plane characters and arrows render
-  correctly (stock builds are UTF_MAX=3 and garble them).
-- A large bundled extension set built for `arm64-apple-ios` (~114 packages, 64
-  native dylibs): tkimg (jpeg/png/tiff), tls (LibreSSL), TclCurl, sqlite3, itcl,
-  itk, thread, tdom, Tktable, tktreectrl, zint, Img, tkpath, tkvnc, BLT 2.4,
-  **TkBLT** (scientific plotting — `blt::graph`/`barchart`/`vector`), **Tix**,
-  **vectcl**, tksvg, and more.
+  correctly (stock builds are UTF_MAX=3 and garble them). The UTF6 rebuild is
+  verified safe by the full Tcl and Tk regression suites.
+- A large bundled extension set built for `arm64-apple-ios` (~114 packages, up
+  to 64 native dylibs): tkimg (jpeg/png/tiff), tls (LibreSSL), TclCurl, sqlite3,
+  itcl, itk, thread, tdom, Tktable, tktreectrl, zint, Img, tkpath, tkvnc,
+  BLT 2.4, **TkBLT** (scientific plotting — `blt::graph`/`barchart`/`vector`),
+  **Tix**, **vectcl**, tksvg, and more.
 - A **File ▸ Demos** menu in the console (added by [`launcher/main.tcl`](launcher/main.tcl))
   that launches the bundled demo apps — including four iWish-specific ones in
   [`demos/`](demos): `bltgraph` (TkBLT plotting), `bledemo` (a LightBlue-style
@@ -114,18 +117,17 @@ Two more helper scripts package the result:
 
 ### The patches
 
-The central insight in the macOS sibling repo is that SDL2's `configure`
-mis-detects an Apple-Silicon Mac as iOS. For **actual iOS** the work is the
-opposite: making SDL2's UIKit backend host a Tk app well, and giving the Tcl
-runtime the iOS-sandbox environment it expects.
+In the macOS sibling repo, SDL2's `configure` mis-detects an Apple-Silicon Mac
+as iOS. For **actual iOS** the work is the opposite: making SDL2's UIKit backend
+host a Tk app, and giving the Tcl runtime the iOS-sandbox environment it expects.
 
 | patch | what |
 |-------|------|
 | `patches/androwish-tkAppInit.c.patch` | on iOS there is no `TCL_LIBRARY`/`TK_LIBRARY` env, so `init.tcl`/`tk.tcl` abort; set the script-library paths from the bundle and auto-run `main.tcl` |
-| `patches/androwish-SdlTkX.c.patch`, `…-SdlTkInt.c.patch`, `…-SdlTkGfx.c.patch` | pin SdlTk's virtual screen to the native size and scale-to-fill the real drawable; map input back; render fixes |
-| `patches/sdl2/SDL_uikitviewcontroller.m.patch` | scene/geometry config so the window fills the screen; hide the iOS status bar (`prefersStatusBarHidden` + a forced `setNeedsStatusBarAppearanceUpdate`) |
-| `patches/sdl2/SDL_uikitvideo.m.patch` | make `SDL_DisableScreenSaver` (idle-timer) safe on iOS (was Catalyst-only) |
-| `patches/sdl2/SDL_uikitview.m.patch`, `…window.m.patch`, `…modes.m.patch`, `…events.m.patch` | UIKit window/view/mode integration for the Tk surface |
+| `patches/androwish-SdlTkX.c.patch`, `…-SdlTkInt.c.patch`, `…-SdlTkGfx.c.patch` | pin SdlTk's virtual screen to the native size and scale-to-fill the real drawable; map input back; render + colour (BGRA/ARGB8888) fixes |
+| `patches/sdl2/SDL_uikitviewcontroller.m.patch` | scene/geometry config so the window fills the screen; hide the iOS status bar (`prefersStatusBarHidden` + a forced `setNeedsStatusBarAppearanceUpdate`); bounce the keyboard-caret frame update to the main thread |
+| `patches/sdl2/SDL_uikitvideo.m.patch` | make `SDL_DisableScreenSaver` (idle-timer) safe on iOS (was Catalyst-only); add a resize/move pointer-shape cursor driver |
+| `patches/sdl2/SDL_uikitview.m.patch`, `…window.m.patch`, `…modes.m.patch`, `…events.m.patch` | UIKit window/view/mode integration for the Tk surface; keyboard and indirect-pointer (trackpad) input fixes |
 
 Apply them with [`apply-patches.sh`](apply-patches.sh):
 
