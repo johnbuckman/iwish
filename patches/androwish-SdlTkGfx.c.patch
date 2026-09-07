@@ -2,7 +2,7 @@ diff --git a/jni/sdl2tk/sdl/SdlTkGfx.c b/jni/sdl2tk/sdl/SdlTkGfx.c
 index e43c9b64..7c0d4815 100644
 --- a/jni/sdl2tk/sdl/SdlTkGfx.c
 +++ b/jni/sdl2tk/sdl/SdlTkGfx.c
-@@ -16,6 +16,171 @@ static SDL_Surface *cursor_surf = NULL;
+@@ -16,6 +16,175 @@ static SDL_Surface *cursor_surf = NULL;
  static SDL_Texture *cursor_tex = NULL;
  static const unsigned char *cursor_data[2] = { NULL, NULL };
  
@@ -167,6 +167,10 @@ index e43c9b64..7c0d4815 100644
 +	if (dst.y + dst.h > oh) {
 +	    dst.y = oh - dst.h;
 +	}
++	/* Toasts render 90% opaque (John): the texture already carries per-pixel
++	 * alpha from the chroma-key, and BLENDMODE_BLEND is set, so an alpha-mod of
++	 * 230 (0.9*255) scales the whole toast to 90% opacity. */
++	SDL_SetTextureAlphaMod(borg_toast_tex, 230);
 +	SDL_RenderCopy(rend, borg_toast_tex, NULL, &dst);
 +    }
 +}
