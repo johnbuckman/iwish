@@ -5,7 +5,14 @@ App Store** and never can be: it's a Tcl interpreter that loads compiled C
 extensions (`dlopen`) and runs full third-party Tk GUIs — squarely against App
 Store guideline 2.5.2. So every install path is a form of **sideloading**.
 
-There are four ways to get it onto a device. Pick by what you have:
+**Easiest: SideStep (Mac).** Click **Install iWish with SideStep** on the
+[project page](https://johnbuckman.github.io/tcltk/iwish.html#install), or run the
+one-file [iWish installer](https://github.com/johnbuckman/iwish/releases/download/v0.2.2/iwish-installer.zip).
+It installs [SideStep](https://johnbuckman.github.io/SideStep/) (a free Mac app),
+walks you through USB, Trust and Developer Mode, signs iWish with your own Apple ID
+and keeps it signed and up to date over Wi-Fi.
+
+There are four other ways to get it onto a device. Pick by what you have:
 
 | You have… | Use | Expiry | Needs a computer? |
 |-----------|-----|--------|-------------------|

@@ -19,8 +19,13 @@ composited onto an SDL2 Metal surface.
 > CoreBluetooth. APIs, the build layout, and the bundled extension set are still
 > in flux. See [`BUGS.md`](BUGS.md) and [`TODO.md`](TODO.md).
 >
-> **Installing the app:** see [`INSTALL.md`](INSTALL.md) (Sideloadly / AltStore /
-> from source / EU notarized). **AI agents:** start at [`AGENTS.md`](AGENTS.md).
+> **Install it in one click:** on a Mac, use the **Install iWish with SideStep**
+> button on the [project page](https://johnbuckman.github.io/tcltk/iwish.html#install),
+> or download the one-file
+> [iWish installer](https://github.com/johnbuckman/iwish/releases/download/v0.2.2/iwish-installer.zip)
+> (it installs [SideStep](https://johnbuckman.github.io/SideStep/) and walks you
+> through the setup). Other routes (AltStore / SideStore source, Sideloadly, from
+> source, EU notarized) are in [`INSTALL.md`](INSTALL.md). **AI agents:** start at [`AGENTS.md`](AGENTS.md).
 >
 > **Talk (EuroTcl 2026):** a walkthrough of the port — the lineage from
 > undroidwish, the architecture, `borg`/`ble`, iOS 9 / armv7 + jailbreak, App
