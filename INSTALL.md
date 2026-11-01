@@ -7,7 +7,7 @@ Store guideline 2.5.2. So every install path is a form of **sideloading**.
 
 **Easiest: SideStep (Mac).** Click **Install iWish with SideStep** on the
 [project page](https://johnbuckman.github.io/tcltk/iwish.html#install), or run the
-one-file [iWish installer](https://github.com/johnbuckman/iwish/releases/download/v0.2.2/iwish-installer.zip).
+one-file [iWish installer](https://github.com/johnbuckman/iwish/releases/download/v0.2.3/iwish-installer.zip).
 It installs [SideStep](https://johnbuckman.github.io/SideStep/) (a free Mac app),
 walks you through USB, Trust and Developer Mode, signs iWish with your own Apple ID
 and keeps it signed and up to date over Wi-Fi.

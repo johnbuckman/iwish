@@ -22,7 +22,7 @@ composited onto an SDL2 Metal surface.
 > **Install it in one click:** on a Mac, use the **Install iWish with SideStep**
 > button on the [project page](https://johnbuckman.github.io/tcltk/iwish.html#install),
 > or download the one-file
-> [iWish installer](https://github.com/johnbuckman/iwish/releases/download/v0.2.2/iwish-installer.zip)
+> [iWish installer](https://github.com/johnbuckman/iwish/releases/download/v0.2.3/iwish-installer.zip)
 > (it installs [SideStep](https://johnbuckman.github.io/SideStep/) and walks you
 > through the setup). Other routes (AltStore / SideStore source, Sideloadly, from
 > source, EU notarized) are in [`INSTALL.md`](INSTALL.md). **AI agents:** start at [`AGENTS.md`](AGENTS.md).

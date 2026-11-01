@@ -168,3 +168,15 @@ proc iwish_center_console {{tries 0}} {
 }
 after 300 {catch {wm geometry . +20+20}}
 after 300 iwish_center_console
+
+# ===========================================================================
+# Run the user's own startup script, if there is one: Documents/autostart.tcl
+# (put it there with the Files app, or with `devicectl device copy to`).
+# Deferred so the console and the Demos menu exist first.
+# ===========================================================================
+after 800 {
+  set _f [file join $::env(HOME) Documents autostart.tcl]
+  if {[file exists $_f] && [catch {uplevel #0 [list source $_f]} _err]} {
+    catch {tk_messageBox -icon error -title "autostart.tcl" -message $_err}
+  }
+}
