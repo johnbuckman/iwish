@@ -19,6 +19,17 @@
       "website": "https://github.com/johnbuckman/iwish",
       "versions": [
         {
+          "version": "0.2.3",
+          "buildVersion": "0.2.3",
+          "marketingVersion": "0.2.3",
+          "date": "2026-11-01T09:29:16Z",
+          "localizedDescription": "**iWish 0.2.3-alpha**: runs your own startup script.\n\n### What's new\n- At launch, iWish now runs `Documents/autostart.tcl` if there is one. It runs just after the console and the Demos menu are up. An error in the script is shown in a message box instead of stopping the app.\n- To put a script there, use the Files app (On My iPad › iWish), or copy it from a Mac:\n  `xcrun devicectl device copy to --device <udid> --domain-type appDataContainer --domain-identifier <iWish's bundle id> --source autostart.tcl --destination Documents/autostart.tcl`\n\nEverything else is the same as 0.2.2.\n\n### Installing\nOn a Mac, use **Install iWish with SideStep** on the [project page](https://johnbuckman.github.io/tcltk/iwish.html#install), or download `iwish-installer.zip` below. `iWish.ipa` is unsigned; SideStep, AltStore, SideStore or Sideloadly sign it with your own Apple ID. See [INSTALL.md](https://github.com/johnbuckman/iwish/blob/main/INSTALL.md).",
+          "downloadURL": "https://github.com/johnbuckman/iwish/releases/download/v0.2.3/iWish.ipa",
+          "size": 27240296,
+          "sha256": "9f976b069e07f49b668a3a062be22757d0a631cfec820649f422d19d48eb1d8e",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.2.2",
           "buildVersion": "0.2.2",
           "marketingVersion": "0.2.2",
@@ -52,11 +63,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.2.2",
-      "versionDate": "2026-07-11T06:03:04Z",
-      "versionDescription": "**iWish 0.2.2-alpha** — the real AltStore/SideStore install fix. No feature changes.\n\n### What changed since 0.2.1\n0.2.1 moved the ~63 native extension dylibs into `Frameworks/` as **loose `.dylib`** files. That turned out not to be enough: AltStore/SideStore re-sign with **`ldid`**, and their `ldid` only re-signs nested code it recognises as a **bundle** — its rule matches `Frameworks/<name>.framework/…/Info.plist`. A loose `.dylib` isn't a bundle, so it was skipped and kept its old signature → install still failed with `0xe8008001`.\n\n**0.2.2 wraps each dylib in a real `.framework` bundle** (`Frameworks/libFoo.framework/{Info.plist, libFoo}`) and points the Tcl `load` paths at them. Now AltStore/SideStore re-sign every binary with your Apple ID, so the install completes. Verified end-to-end (all bundled packages load at runtime; an `ldid` re-sign leaves zero unsigned Mach-O).\n\nIf a previous attempt failed: in AltStore/SideStore, **refresh the iWish source** (pull to refresh, or remove & re-add), then install/update.\n\n### Installing\n`iWish.ipa` is a development build, **unsigned** — Sideloadly / AltStore / SideStore re-sign it with your own Apple ID. See **[INSTALL.md](https://github.com/johnbuckman/iwish/blob/main/INSTALL.md)**.",
-      "downloadURL": "https://github.com/johnbuckman/iwish/releases/download/v0.2.2/iWish.ipa",
-      "size": 27481737,
+      "version": "0.2.3",
+      "versionDate": "2026-11-01T09:29:16Z",
+      "versionDescription": "**iWish 0.2.3-alpha**: runs your own startup script.\n\n### What's new\n- At launch, iWish now runs `Documents/autostart.tcl` if there is one. It runs just after the console and the Demos menu are up. An error in the script is shown in a message box instead of stopping the app.\n- To put a script there, use the Files app (On My iPad › iWish), or copy it from a Mac:\n  `xcrun devicectl device copy to --device <udid> --domain-type appDataContainer --domain-identifier <iWish's bundle id> --source autostart.tcl --destination Documents/autostart.tcl`\n\nEverything else is the same as 0.2.2.\n\n### Installing\nOn a Mac, use **Install iWish with SideStep** on the [project page](https://johnbuckman.github.io/tcltk/iwish.html#install), or download `iwish-installer.zip` below. `iWish.ipa` is unsigned; SideStep, AltStore, SideStore or Sideloadly sign it with your own Apple ID. See [INSTALL.md](https://github.com/johnbuckman/iwish/blob/main/INSTALL.md).",
+      "downloadURL": "https://github.com/johnbuckman/iwish/releases/download/v0.2.3/iWish.ipa",
+      "size": 27240296,
       "minOSVersion": "15.0",
       "appPermissions": {
         "entitlements": [
