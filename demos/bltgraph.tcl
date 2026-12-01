@@ -22,15 +22,22 @@ pack  .blt.sub   -pady {0 6}
 catch {blt::vector destroy xv s1 s2}
 blt::vector create xv s1 s2
 set N 200
-xv seq 0 [expr {2*3.14159265}] [expr {2*3.14159265/($N-1)}]
+# TkBLT's "seq begin end ?num?" takes a POINT COUNT; classic BLT 2.4 took a
+# step. Passing the step here gave num=0, so every vector stayed empty and the
+# graph drew no lines. Build X portably instead, then fill each Y series with
+# one "set" (one redraw per tick instead of one per point).
+set xs {}
+for {set i 0} {$i < $N} {incr i} { lappend xs [expr {2*3.14159265*$i/($N-1)}] }
+xv set $xs
 
 proc blt_fill {phase} {
-    set n [xv length]
-    for {set i 0} {$i < $n} {incr i} {
-        set x [xv index $i]
-        s1 index $i [expr {sin($x + $phase)}]
-        s2 index $i [expr {0.6*cos(2*$x - $phase)}]
+    set a {}; set b {}
+    foreach x [xv values] {
+        lappend a [expr {sin($x + $phase)}]
+        lappend b [expr {0.6*cos(2*$x - $phase)}]
     }
+    s1 set $a
+    s2 set $b
 }
 blt_fill 0
 
