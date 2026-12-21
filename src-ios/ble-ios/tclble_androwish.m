@@ -161,6 +161,8 @@ static NSString *longUUID(CBUUID *u) {
 @property (strong) NSMutableDictionary<NSNumber*,CharRef*> *charsByInst; /* cinstance -> CharRef */
 @property (strong) NSMapTable *charsByObj;                               /* CBCharacteristic -> CharRef */
 @property (copy)   NSString *scanCallback;
+/* address -> @[name, ms] of the last scan event sent to Tcl (see didDiscoverPeripheral) */
+@property (strong) NSMutableDictionary<NSString*,NSArray*> *reported;
 @property (assign) int nextHandle;
 @property (assign) int nextInstance;
 @property (assign) BOOL wantScan;
@@ -201,9 +203,12 @@ static dispatch_queue_t gQueue = nil;
 }
 
 - (void)startScan {
+    @synchronized (self) { self.reported = [NSMutableDictionary dictionary]; }
     if (self.central.state == CBManagerStatePoweredOn) {
+        /* Duplicates on, filtered in didDiscoverPeripheral: the MAVO Lumicurve
+         * driver needs repeated advertisements to see the scale's mode. */
         [self.central scanForPeripheralsWithServices:nil
-            options:@{CBCentralManagerScanOptionAllowDuplicatesKey:@NO}];
+            options:@{CBCentralManagerScanOptionAllowDuplicatesKey:@YES}];
     } else {
         self.wantScan = YES;
     }
@@ -230,6 +235,17 @@ static dispatch_queue_t gQueue = nil;
     self.byUUID[addr] = p;
     NSString *name = adv[CBAdvertisementDataLocalNameKey];
     if (!name) name = p.name ? p.name : @"";
+    /* Send Tcl one event per device (again when its name arrives or changes),
+     * as with AllowDuplicates:NO, but repeat a MAVO Lumicurve ("LC-XXXX")
+     * every 250 ms: its driver reads the scale's mode from fresh advertisements. */
+    long long now = (long long)([NSDate timeIntervalSinceReferenceDate] * 1000.0);
+    @synchronized (self) {
+        if (!self.reported) self.reported = [NSMutableDictionary dictionary];
+        NSArray *prev = self.reported[addr];
+        if (prev && [prev[0] isEqualToString:name] &&
+            !([name hasPrefix:@"LC-"] && now - [prev[1] longLongValue] >= 250)) return;
+        self.reported[addr] = @[name, @(now)];
+    }
     /* Extra advertised data so the UI can label a device even without a name:
      * the advertised service UUIDs and the manufacturer (from the company id). */
     NSMutableArray *suuids = [NSMutableArray array];
@@ -241,10 +257,18 @@ static dispatch_queue_t gQueue = nil;
         const unsigned char *b = md.bytes;
         mfr = companyName((unsigned)(b[0] | (b[1] << 8)));
     }
+    /* scandata: raw AD records as Android gives them. CoreBluetooth only hands
+     * over parsed fields, so rebuild the manufacturer record (length, 0xFF, data). */
+    NSMutableData *ad = [NSMutableData data];
+    if (md.length > 0 && md.length < 255) {
+        unsigned char hdr[2] = { (unsigned char)(md.length + 1), 0xFF };
+        [ad appendBytes:hdr length:2];
+        [ad appendData:md];
+    }
     if (self.scanCallback) {
         BLEEval([NSString stringWithFormat:
-            @"%@ scan [dict create address %@ name %@ rssi %@ services %@ mfr %@]",
-            self.scanCallback, q(addr), q(name), rssi, q(svcs), q(mfr)]);
+            @"%@ scan [dict create address %@ name %@ rssi %@ services %@ mfr %@ scandata %@]",
+            self.scanCallback, q(addr), q(name), rssi, q(svcs), q(mfr), bytesLiteral(ad)]);
     }
 }
 
